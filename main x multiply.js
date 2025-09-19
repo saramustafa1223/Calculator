@@ -2,6 +2,7 @@ var screen = document.getElementById("screen");
 var btns = document.getElementById("buttons");
 var buttons = ["C", "CE" , "/" , "x" , 7 , 8 , 9 , "-", 4 , 5 , 6 , "+", 1 , 2 , 3 , "." , 0 ,"="]
 var buttonElements = [];
+var justCalculated = false;
 
     // Buttons Loop
 for(var i = 0 ; i < buttons.length ; i++){
@@ -15,12 +16,19 @@ for(var i = 0 ; i < buttons.length ; i++){
     else if (i === 16) numbers.classList.add("grow");
     else if ( i === 17) numbers.classList.add("green");
 
+    
+
     // Buttons Click Function
     numbers.addEventListener("click" , function () {
         var operate = this.textContent;
+        if (justCalculated && /^[0-9]$/.test(operate)) {
+            screen.value = "";
+            justCalculated = false;
+        }
 
         if (operate === "C") {
             screen.value = "";
+            justCalculated = false;
 
         }else if(operate === "CE"){
             screen.value = screen.value.slice(0, -1);
@@ -31,8 +39,9 @@ for(var i = 0 ; i < buttons.length ; i++){
             if (result === Infinity || result === -Infinity || isNaN(result)){
                 screen.value = "Error";
             }else {
-            screen.value = result;
+                screen.value = result;
             }
+            justCalculated = true;
         }else {
             var validOperators = function (operators) { 
                 return operators === "+" || operators === "-" || operators === "x" || operators === "/";
@@ -48,6 +57,7 @@ for(var i = 0 ; i < buttons.length ; i++){
 
             if (validOperators(operate) && validOperators(removeLast)) {
                 screen.value = screen.value.slice(0, -1) + operate; 
+                justCalculated = false;
                 return;
             }
 
@@ -57,6 +67,7 @@ for(var i = 0 ; i < buttons.length ; i++){
             }
             
             screen.value += operate;
+            if (validOperators(operate)) justCalculated = false;
         }
         
     });
